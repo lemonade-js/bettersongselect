@@ -177,21 +177,8 @@ self.filteringButton = em.init('FilteringButton',{x = project.res.cx, y = projec
 '''
 match_indent = true
 
-[[patches]]
-[patches.pattern]
-target = "states/SongSelect.lua"
-pattern = '''
-if not currentSorting then
-	currentSorting = 1
-end
-'''
-position = "after"
-payload = '''
-if not currentFiltering then
-	currentFiltering = 1
-end
-'''
-match_indent = true
+# extra patch was left here????
+# maybe that was causing the crash
 
 [[patches]]
 [patches.pattern]
