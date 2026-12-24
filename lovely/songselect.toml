@@ -1,0 +1,447 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 1
+
+
+
+# better sorting
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''return string.lower(a.name) < string.lower(b.name)'''
+position = "at"
+payload = '''
+return string.lower(a.name:gsub("%b[]", "")) < string.lower(b.name:gsub("%b[]", ""))
+'''
+match_indent = true
+
+# favorite button
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''menuItem.isLevel = true'''
+position = "after"
+payload = '''
+if not bss.favorites then
+	if not love.filesystem.exists('favorites.json') then
+		bss.favorites = {}
+	else
+		bss.favorites = json.decode(love.filesystem.read('favorites.json'))
+	end
+end
+
+menuItem.favorite = bss.favorites[filename]
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''
+color('black')
+rtf:drawRich({
+	text = level.artist,
+'''
+position = "before"
+payload = '''
+color()
+
+jsrshf.imgButton(self.menuItems[self.selection].favorite and sprites.menu.atomMapPRank or sprites.menu.atomMapSRank, xBorder + xOffset - 24, 32, function()	
+	if not self.menuItems[self.selection].isLevel then return end
+
+	self.menuItems[self.selection].favorite = not self.menuItems[self.selection].favorite
+
+	-- bss.favorites = bss.favorites or {}
+
+	if self.menuItems[self.selection].favorite then
+		bss.favorites[self.menuItems[self.selection].filename] = true
+	else
+		bss.favorites[self.menuItems[self.selection].filename] = nil
+	end
+
+	love.filesystem.write('favorites.json', json.encode(bss.favorites))
+end)
+
+-- shows chart id, idk i wanted this
+if self.topDirectory == 'Workshop/' then
+	color('black')
+	love.graphics.setFont(fonts.main)
+	love.graphics.print('ID: ' .. self.menuItems[self.selection].filename:gsub("/",""):gsub("Workshop",""), xBorder+xOffset - 64, 360 - 10)
+	love.graphics.setFont(fonts.digitalDisco)
+end
+'''
+match_indent = true
+
+# favorite star (stole this from level stars)
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''yTotal = yTotal + myHeight'''
+position = "after"
+payload = '''
+if v.favorite then
+	if mods.themeable then
+		theme = mods.themeable.config
+	end
+
+	love.graphics.setStencilTest()
+	love.graphics.setColor(1,1,1,1)
+
+	love.graphics.draw(sprites.menu.atomMapPRank, math.floor(x) - 12.5, math.floor(y), 0, 1, 1,
+	sprites.menu.atomMapPRank:getPixelWidth()/2,sprites.menu.atomMapPRank:getPixelHeight()/2)
+
+	love.graphics.setStencilTest('equal', 1)
+end
+'''
+match_indent = true
+
+# filtering button
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''table.insert(self.menuItems, menuItem)'''
+position = "after"
+payload = '''table.insert(self.allMenuItems, menuItem)'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''table.insert(self.menuItems, menuItem2)'''
+position = "after"
+payload = '''table.insert(self.allMenuItems, menuItem2)'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.menuItems = {}'''
+position = "after"
+payload = '''self.allMenuItems = {}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.sortingfuncs = {'''
+position = "before"
+payload = '''
+self.filterfuncs = {
+	{
+		name = 'levelFilterAll',
+		func = function(a)
+			return true
+		end
+	},
+	{
+		name = 'levelFilterFavorites',
+		func = function(a)
+			return a.favorite
+		end
+	},
+	{
+		name = 'levelFilterPlayed',
+		func = function(a)
+			return a.played
+		end
+	},
+	{
+		name = 'levelFilterUnplayed',
+		func = function(a)
+			return a.unplayed
+		end
+	}
+}
+'''
+match_indent = true
+
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.sortingButton = em.init('SortingButton',{x = project.res.cx, y = project.res.cy })'''
+position = "at"
+payload = '''
+if not bss.filteringButton then
+	em.new('Mods/bettersongselect/obj/FilteringButton.lua', 'FilteringButton')
+	bss.filteringButton = true
+end
+
+self.sortingButton = em.init('SortingButton',{x = project.res.cx, y = project.res.cy - 38 })
+self.filteringButton = em.init('FilteringButton',{x = project.res.cx, y = project.res.cy + 38 })
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''
+if not currentSorting then
+	currentSorting = 1
+end
+'''
+position = "after"
+payload = '''
+if not currentFiltering then
+	currentFiltering = 1
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.sortingButton:update(dt)'''
+position = "after"
+payload = '''self.filteringButton:update(dt)'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.sortingButton:draw(-(self.x+1) * 350)'''
+position = "after"
+payload = '''self.filteringButton:draw(-(self.x+1) * 350)'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''if not currentSorting then'''
+position = "before"
+payload = '''
+if not currentFiltering then
+	currentFiltering = 1
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''
+if self.currentDirectory ~= "levels/Songwheel/" or currentSorting ~= 1 then -- we want to sort if the player has changed the current sorting.
+	self:sortItems(currentSorting)
+end
+'''
+position = "before"
+payload = '''
+if self.currentDirectory ~= "levels/Songwheel/" or currentFiltering ~= 1 then
+	self:filterItems(currentFiltering)
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''function st:sortItems(funcidx)'''
+position = "before"
+payload = '''
+function st:filterItems(funcidx, dontClear)
+	local items = dontClear and self.menuItems or self.allMenuItems
+	self.menuItems = {}
+
+	local filter
+	if type(funcidx) == "number" then
+		filter = self.filterfuncs[funcidx].func
+	else
+		filter = funcidx.func
+	end
+
+    for k, v in ipairs(items) do
+        if v.name == loc.get('openCustomsFolder') or
+		v.name == loc.get('importLevel') or
+		v.name == loc.get('createlevel') or
+		v.name == loc.get('openSteamWorkshop') or
+		v.name == loc.get('back') or
+		v.name == loc.get('quitToMenu') or
+		filter(v)
+		then
+            table.insert(self.menuItems, v)
+        end
+    end
+end
+'''
+match_indent = true
+
+# level id
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''local modifiedArtistNameSize = (2*self.artistNameSize) - (34 * #menuItem.variants)'''
+position = "before"
+payload = '''
+local played = self.playedLevelsJson[saveName] ~= nil
+
+for _, v in ipairs(menuItem.variants) do
+	local name = LevelManager:getLevelSaveName(levelMetadata, self:getVariantInfo(menuItem, v.name))
+	if self.playedLevelsJson[name] then
+		played = true
+		break
+	end
+end
+
+menuItem.played = played
+menuItem.unplayed = not played
+'''
+match_indent = true
+
+# search bar
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''if self.goingToLevel then'''
+position = "before"
+match_indent = true
+payload = '''
+if bss.active then return end
+
+if bss.preventDefault then
+	if not love.keyboard.isDown(bss.preventDefault)
+		and not maininput:down('accept')
+		and not maininput:down('back') then
+		bss.preventDefault = nil
+	end
+	return
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''if extrasavedata.randomLevelButton and maininput:released("r") then'''
+position = "at"
+match_indent = true
+payload = '''
+-- extra stuff
+if extrasavedata.randomLevelButton and maininput:released("r") and not bss.active then
+'''
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''if maininput:pressed("accept") or clickedOnLevel then'''
+position = "at"
+match_indent = true
+payload = '''
+if maininput:pressed("accept") or clickedOnLevel and not bss.active then
+'''
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''if mouse.pressed == 1 and mouse.rx >= 68 and mouse.rx <= 290 and not (self.sortingButton and self.sortingButton:isMouseOver()) then'''
+position = "at"
+match_indent = true
+payload = '''
+if mouse.pressed == 1 and mouse.rx >= 68 and mouse.rx <= 290 and not (self.sortingButton and self.sortingButton:isMouseOver()) and not (mouse.rx >= 60 and mouse.rx <= 350 and mouse.ry >= 0 and mouse.ry <= 24) then
+'''
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''self.menuItems = {}'''
+position = "after"
+payload = '''
+self.searchedMenuItems = {}
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "states/SongSelect.lua"
+pattern = '''yTotal = yTotal + myHeight'''
+position = "after"
+payload = '''
+jsrshf.outlineRect(math.floor(60 - (self.x + 1) * 200), 0, 330, 24, 2)
+
+if jsrshf.mouse.down then
+    bss.active = mouse.rx >= 60 and mouse.rx <= 60 + 290
+		and mouse.ry >= 0 and mouse.ry <= 0 + 24
+    bss.search = bss.search or ''
+end
+
+if not bss.setUp then
+	bss.setUp = true
+
+	bss.updateSearch = function()
+		self:filterItems(currentFiltering)
+		self:filterItems({
+			func = function(a)
+				local function matches(text)
+					return text ~= nil and rtf:sanitizeText(text):lower():find(bss.search:lower(), 1, true) ~= nil
+				end
+				return matches(a.name) or matches(a.artist) or matches(a.charter)
+			end
+		}, true)
+
+		-- reapply sorting
+		if self.currentDirectory ~= "levels/Songwheel/" or currentSorting ~= 1 then
+			self:sortItems(currentSorting)
+		end
+		
+		self.selection = math.max(1, math.min(self.selection, #self.menuItems))
+		self.previousSelection = nil
+		self.easedSelection = self.selection
+		if #self.menuItems > 0 then self:updateSelection() end
+	end
+
+	function love.keypressed(key, scancode, isrepeat)
+		if bss.active then
+			if key == 'backspace' then
+				bss.search = bss.search:sub(1, -2)
+				bss.deleting = true
+				bss.deleteStartTime = 0
+				bss.deleteTime = 0
+			elseif key == 'return' or key == 'kpenter' or key == 'escape' then
+				bss.active = false
+				bss.preventDefault = key
+			end
+
+			bss.updateSearch()
+		end
+	end
+
+	function love.keyreleased(key, scancode, isrepeat)
+		bss.deleting = false
+	end
+
+	function love.textinput(char)
+		if bss.active then
+			bss.search = bss.search .. char
+			bss.updateSearch()
+		end
+	end
+end
+
+if bss.deleting then
+	if bss.deleteStartTime > 0.75 then
+		if bss.deleteTime > 0.1 then
+			bss.search = bss.search:sub(1, -2)
+			bss.updateSearch()
+			bss.deleteTime = bss.deleteTime - 0.1
+		end
+		bss.deleteTime = bss.deleteTime + love.timer.getDelta()
+	end
+
+	bss.deleteStartTime = bss.deleteStartTime + love.timer.getDelta()
+end
+
+color(1)
+love.graphics.setFont(fonts.digitalDisco)
+
+if bss.active and love.timer.getTime() % 1 < 0.5 then
+    love.graphics.rectangle('fill',  math.floor(60 - (self.x + 1) * 200) + math.min(fonts.digitalDisco:getWidth(bss.search), 290) + 8, 4, 1, 14)
+end
+
+love.graphics.print((not bss.active and bss.search == '') and 'Click to search' or bss.search, math.floor(60 - (self.x + 1) * 200) + 8 - math.max(fonts.digitalDisco:getWidth(bss.search) -290, 0), 4)
+'''
+match_indent = true

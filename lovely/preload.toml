@@ -1,0 +1,22 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 3621
+
+
+
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = '''local gameDirectory = love.filesystem.getSourceBaseDirectory()'''
+position = "before"
+payload = '''
+bss = {
+    search = "",
+    active = false,
+    deleting = false,
+    deleteStartTime = 0,
+    deleteTime = 0
+}
+'''
+match_indent = true
