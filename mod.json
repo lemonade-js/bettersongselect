@@ -1,7 +1,7 @@
 {
     "name": "Better Song Select",
     "id": "bettersongselect",
-    "version": "1.1",
+    "version": "1.2",
     "author": "gooberlemonade",
     "description": "Adds favoriting, level filtering, and level search to the song select screen",
     "config": {}

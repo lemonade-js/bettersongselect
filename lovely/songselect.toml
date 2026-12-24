@@ -177,9 +177,6 @@ self.filteringButton = em.init('FilteringButton',{x = project.res.cx, y = projec
 '''
 match_indent = true
 
-# extra patch was left here????
-# maybe that was causing the crash
-
 [[patches]]
 [patches.pattern]
 target = "states/SongSelect.lua"
@@ -380,33 +377,6 @@ if not bss.setUp then
 		self.easedSelection = self.selection
 		if #self.menuItems > 0 then self:updateSelection() end
 	end
-
-	function love.keypressed(key, scancode, isrepeat)
-		if bss.active then
-			if key == 'backspace' then
-				bss.search = bss.search:sub(1, -2)
-				bss.deleting = true
-				bss.deleteStartTime = 0
-				bss.deleteTime = 0
-			elseif key == 'return' or key == 'kpenter' or key == 'escape' then
-				bss.active = false
-				bss.preventDefault = key
-			end
-
-			bss.updateSearch()
-		end
-	end
-
-	function love.keyreleased(key, scancode, isrepeat)
-		bss.deleting = false
-	end
-
-	function love.textinput(char)
-		if bss.active then
-			bss.search = bss.search .. char
-			bss.updateSearch()
-		end
-	end
 end
 
 if bss.deleting then
@@ -432,3 +402,55 @@ end
 love.graphics.print((not bss.active and bss.search == '') and 'Click to search' or bss.search, math.floor(60 - (self.x + 1) * 200) + 8 - math.max(fonts.digitalDisco:getWidth(bss.search) -290, 0), 4)
 '''
 match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = '''
+if cs.keyListening then
+cs.input = key
+end
+'''
+position = "after"
+match_indent = true
+payload = '''
+if bss.active then
+	if key == 'backspace' then
+		bss.search = bss.search:sub(1, -2)
+		bss.deleting = true
+		bss.deleteStartTime = 0
+		bss.deleteTime = 0
+	elseif key == 'return' or key == 'kpenter' or key == 'escape' then
+		bss.active = false
+		bss.preventDefault = key
+	end
+
+	bss.updateSearch()
+end
+'''
+
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = '''
+	imgui.love.KeyReleased(key)
+end
+'''
+position = "after"
+match_indent = true
+payload = '''bss.deleting = false'''
+
+[[patches]]
+[patches.pattern]
+target = "main.lua"
+pattern = '''
+function love.textinput(t)
+'''
+position = "after"
+match_indent = true
+payload = '''
+if bss.active then
+	bss.search = bss.search .. t
+	bss.updateSearch()
+end
+'''
