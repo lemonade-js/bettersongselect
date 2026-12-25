@@ -357,6 +357,8 @@ if not bss.setUp then
 	bss.setUp = true
 
 	bss.updateSearch = function()
+		print('[bss] function run')
+		print('[bss] search is "' .. bss.search .. '"')
 		self:filterItems(currentFiltering)
 		self:filterItems({
 			func = function(a)
@@ -367,15 +369,21 @@ if not bss.setUp then
 			end
 		}, true)
 
+		print('[bss] filters (should be) applied')
+
 		-- reapply sorting
 		if self.currentDirectory ~= "levels/Songwheel/" or currentSorting ~= 1 then
 			self:sortItems(currentSorting)
 		end
+
+		print('[bss] sorting redone')
 		
 		self.selection = math.max(1, math.min(self.selection, #self.menuItems))
 		self.previousSelection = nil
 		self.easedSelection = self.selection
 		if #self.menuItems > 0 then self:updateSelection() end
+
+		print('[bss] meow :3')
 	end
 end
 
