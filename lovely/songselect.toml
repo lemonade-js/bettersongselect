@@ -49,7 +49,7 @@ position = "before"
 payload = '''
 color()
 
-jsrshf.imgButton(self.menuItems[self.selection].favorite and sprites.menu.atomMapPRank or sprites.menu.atomMapSRank, xBorder + xOffset - 24, 32, function()	
+jsrshf.imgButton(self.menuItems[self.selection].favorite and sprites.menu.atomMapPRank or sprites.menu.atomMapSRank, xBorder + xOffset - 24, 32, function()
 	if not self.menuItems[self.selection].isLevel then return end
 
 	self.menuItems[self.selection].favorite = not self.menuItems[self.selection].favorite
@@ -94,7 +94,7 @@ if v.favorite then
 	love.graphics.draw(sprites.menu.atomMapPRank, math.floor(x) - 12.5, math.floor(y), 0, 1, 1,
 	sprites.menu.atomMapPRank:getPixelWidth()/2,sprites.menu.atomMapPRank:getPixelHeight()/2)
 
-	love.graphics.setStencilTest('equal', 1)
+	love.graphics.setStencilTest('equal', 1) --
 end
 '''
 match_indent = true
@@ -377,7 +377,7 @@ if not bss.setUp then
 		end
 
 		print('[bss] sorting redone')
-		
+
 		self.selection = math.max(1, math.min(self.selection, #self.menuItems))
 		self.previousSelection = nil
 		self.easedSelection = self.selection
